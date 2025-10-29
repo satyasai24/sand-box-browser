@@ -1,0 +1,40 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "description": "This project is a secure enterprise-grade web browser for Windows that runs all browsing activities within a dedicated sandbox environment.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/satyasai24/sand-box-browser.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/satyasai24/sand-box-browser/issues"
+  },
+  "homepage": "https://github.com/satyasai24/sand-box-browser#readme",
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "axios": "^1.13.0",
+    "dotenv": "^17.2.3",
+    "electron-updater": "^6.6.2",
+    "keytar": "^7.9.0",
+    "winston": "^3.18.3"
+  },
+  "build": {
+    "appId": "com.example.securebrowser",
+    "win": {
+      "target": "msi"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Enterprise Browser</title>
+</head>
+<body>
+    <h1>Password Manager</h1>
+    <input type="text" id="account" placeholder="Account">
+    <input type="password" id="password" placeholder="Password">
+    <button id="save">Save</button>
+    <button id="get">Get</button>
+    <button id="delete">Delete</button>
+
+    <script>
+        document.getElementById('save').addEventListener('click', () => {
+            const account = document.getElementById('account').value;
+            const password = document.getElementById('password').value;
+            window.electron.send('save-password', { account, password });
+        });
+
+        document.getElementById('get').addEventListener('click', () => {
+            const account = document.getElementById('account').value;
+            window.electron.send('get-password', account);
+        });
+
+        document.getElementById('delete').addEventListener('click', () => {
+            const account = document.getElementById('account').value;
+            window.electron.send('delete-password', account);
+        });
+
+        window.electron.on('password-retrieved', (password) => {
+            if (password) {
+                document.getElementById('password').value = password;
+            } else {
+                alert('Password not found.');
+            }
+        });
+    </script>
+</body>
+</html>
