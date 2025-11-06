@@ -1,16 +1,14 @@
 const { app, BrowserWindow, session, ipcMain } = require('electron');
 const path = require('path');
 const logger = require('../logging/logger');
-const { isInsideSandbox } = require('../sandbox/sandbox-detector');
-const WindowsSandbox = require('../sandbox/WindowsSandbox');
 const PasswordManager = require('../password_manager/PasswordManager');
 const PhishingDetector = require('../security/PhishingDetector');
 const PolicyManager = require('../policy/PolicyManager');
 require('dotenv').config();
 
-const pm = new PasswordManager('SecureBrowser');
-const pd = new PhishingDetector(process.env.API_KEY);
 const policyManager = new PolicyManager(process.env.POLICY_URL);
+const pm = new PasswordManager('SecureBrowser', policyManager);
+const pd = new PhishingDetector(process.env.API_KEY);
 
 function createWindow(policies) {
     logger.info('Creating new browser window.');
@@ -20,9 +18,7 @@ function createWindow(policies) {
         height: 600,
         webPreferences: {
             sandbox: true,
-            contextIsolation: true,
             preload: path.join(__dirname, 'preload.js'),
-            session: ses,
         }
     });
 
@@ -31,6 +27,17 @@ function createWindow(policies) {
 
     win.on('closed', () => {
         ses.clearStorageData();
+    });
+
+    ses.webRequest.onHeadersReceived((details, callback) => {
+        callback({
+            responseHeaders: {
+                ...details.responseHeaders,
+                'Content-Security-Policy': [
+                    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+                ]
+            }
+        });
     });
 
     ses.webRequest.onBeforeRequest({ urls: ['*://*/*'] }, async (details, callback) => {
@@ -66,24 +73,10 @@ ipcMain.on('delete-password', async (event, account) => {
 });
 
 app.whenReady().then(async () => {
-    if (isInsideSandbox()) {
-        logger.info('Running inside sandbox. Starting application.');
-        await policyManager.loadPolicies();
-        logger.info('Policies loaded, creating window.');
-        createWindow(policyManager.policies);
-    } else {
-        logger.info('Not running inside sandbox. Launching sandbox and exiting.');
-        const wsbPath = path.resolve(__dirname, '../sandbox/browser.wsb');
-        const sandbox = new WindowsSandbox(wsbPath);
-        try {
-            await sandbox.launch();
-            logger.info('Sandbox launched successfully.');
-        } catch (error) {
-            logger.error('Failed to launch sandbox:', error);
-        } finally {
-            app.quit();
-        }
-    }
+    logger.info('App is ready, loading policies.');
+    await policyManager.loadPolicies();
+    logger.info('Policies loaded, creating window.');
+    createWindow(policyManager.policies);
 });
 
 app.on('window-all-closed', () => {

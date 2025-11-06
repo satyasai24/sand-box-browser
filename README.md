@@ -49,4 +49,4 @@ Once the dependencies are installed and the environment is configured, you can s
 npm start
 ```
 
-The application will first check if it is running inside a Windows Sandbox. If not, it will automatically launch the sandbox environment and start the browser within it.
+The application will run in a sandboxed process using Electron's built-in security features.
